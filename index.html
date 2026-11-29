@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08090c">
+  <meta name="description" content="clicksby.pp — Freelance photography app for shoot dates, payments received & balance due, complete expense tracking, and travel logistics on Android & iOS.">
+  <meta property="og:title" content="clicksby.pp · Freelance Photography">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="clicksby.pp">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>clicksby.pp · Freelance Photography App</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Photography Shutter & Aperture Iris Splash Screen -->
+  <div class="splash-screen" id="splashScreen" role="dialog" aria-label="clicksby.pp intro animation">
+    <div class="splash-viewfinder">
+      <span class="vf-corner tl"></span>
+      <span class="vf-corner tr"></span>
+      <span class="vf-corner bl"></span>
+      <span class="vf-corner br"></span>
+      <div class="vf-hud-top">
+        <span>AF-C · RAW</span>
+        <span class="rec-dot"><i></i>REC</span>
+      </div>
+      <div class="splash-lens-wrap">
+        <div class="focus-ring-outer"></div>
+        <div class="focus-ring-inner"></div>
+        <div class="iris-aperture">
+          <span class="blade b1"></span>
+          <span class="blade b2"></span>
+          <span class="blade b3"></span>
+          <span class="blade b4"></span>
+          <span class="blade b5"></span>
+          <span class="blade b6"></span>
+          <span class="blade b7"></span>
+          <span class="blade b8"></span>
+          <div class="iris-core"></div>
+        </div>
+        <div class="shutter-flash-burst"></div>
+      </div>
+      <div class="splash-brand">clicksby<span>.pp</span></div>
+      <div class="splash-tagline">SHOOTS · PAYMENTS · TRAVEL · EXPENSES</div>
+      <div class="vf-hud-bottom">
+        <span>f/1.4</span>
+        <span>1/500s</span>
+        <span>ISO 100</span>
+      </div>
+      <button type="button" class="splash-skip" id="splashSkipBtn">Tap to Enter →</button>
+    </div>
+  </div>
+
+  <!-- Ambient Golden Bokeh Canvas -->
+  <canvas class="bokeh-canvas" id="bokehCanvas" aria-hidden="true"></canvas>
+
+  <!-- Main App Shell -->
+  <div class="app-shell">
+    <!-- Top Freelance Header -->
+    <header class="topbar">
+      <div class="brand-lockup" onclick="openTab('home')">
+        <div class="brand-emblem" aria-hidden="true">
+          <div class="emblem-iris"></div>
+        </div>
+        <div class="brand-text">
+          <h1>clicksby<span>.pp</span></h1>
+          <small>FREELANCE PHOTOGRAPHY</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="date-chip" id="todayBadge">TODAY</span>
+        <button class="icon-btn" id="cloudTopBtn" type="button" onclick="openSettingsModal()" title="Cloud Sync status" aria-label="Cloud Sync status">☁</button>
+        <button class="icon-btn" id="replayIntroBtn" type="button" title="Replay camera aperture intro" aria-label="Replay camera aperture intro">📷</button>
+        <button class="icon-btn" id="soundToggleBtn" type="button" title="Toggle shutter sound" aria-label="Toggle shutter sound">🔊</button>
+        <button class="icon-btn" type="button" onclick="openSettingsModal()" title="Settings, Backup & Install" aria-label="Settings, Backup & Install">⚙</button>
+      </div>
+    </header>
+
+    <!-- Mechanical DSLR Shutter Curtain & Viewfinder Flash -->
+    <div class="shutter-curtain" id="shutterCurtain" aria-hidden="true">
+      <div class="curtain-leaf top"></div>
+      <div class="curtain-leaf bottom"></div>
+      <div class="curtain-af-box">
+        <span>AF-LOCK</span>
+      </div>
+    </div>
+    <div class="shutter-flash-overlay" id="shutterFlashOverlay" aria-hidden="true"></div>
+
+    <!-- ==================== TAB 1: HOME / OVERVIEW ==================== -->
+    <main class="view active" id="view-home" role="tabpanel">
+      <!-- Interactive 3D Photography Hero Card with Live Viewfinder HUD -->
+      <section class="hero-card tilt-surface" id="heroCard">
+        <span class="vf-corner tl"></span>
+        <span class="vf-corner tr"></span>
+        <span class="vf-corner bl"></span>
+        <span class="vf-corner br"></span>
+
+        <!-- Mirrorless Camera Live Viewfinder HUD -->
+        <div class="live-vf-hud" aria-hidden="true">
+          <div class="vf-left">
+            <span class="af-badge" id="vfAfBadge">[ AF-C ]</span>
+            <span>RAW</span>
+            <span id="vfExpCounter">EXP 01/36</span>
+          </div>
+          <div class="vf-right">
+            <div class="vf-histogram">
+              <i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <span>1/250s · f/1.4 · ISO 100</span>
+          </div>
+        </div>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span class="live-dot"></span>
+              CLICKSBY.PP · IN FOCUS
+            </div>
+            <h2>Dates, Payments, Travel &amp; Expenses — All Sorted.</h2>
+            <p>Track every shoot date, payments received, balance due, travel routes, and net profit.</p>
+            <div class="hero-cta-row">
+              <button class="btn primary" type="button" onclick="startNewBooking()">＋ New Shoot</button>
+              <button class="btn ghost" type="button" onclick="openTab('travel')">＋ Add Expense</button>
+            </div>
+          </div>
+
+          <!-- Interactive 3D DSLR Camera Rig with Real Moving Aperture Blades -->
+          <div class="cam-stage" id="heroCamBtn" role="button" tabindex="0" aria-label="Snap camera shutter animation">
+            <div class="cam-polaroid-pop" id="camPolaroidPop" aria-hidden="true">
+              <div class="polaroid-frame">
+                <div class="polaroid-shot"></div>
+                <span>clicksby.pp</span>
+              </div>
+            </div>
+            <div class="cam-rig">
+              <div class="cam-top-plate">
+                <div class="cam-hotshoe"></div>
+                <div class="cam-dial"></div>
+              </div>
+              <div class="cam-body-shell">
+                <div class="cam-grip"></div>
+                <div class="cam-shutter-btn"></div>
+                <div class="cam-af-led"></div>
+                <div class="cam-lens-mount">
+                  <div class="cam-focus-ring">
+                    <div class="cam-lens-glass">
+                      <div class="mini-iris">
+                        <span class="m-blade mb1"></span>
+                        <span class="m-blade mb2"></span>
+                        <span class="m-blade mb3"></span>
+                        <span class="m-blade mb4"></span>
+                        <span class="m-blade mb5"></span>
+                        <span class="m-blade mb6"></span>
+                      </div>
+                      <div class="cam-glint"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="cam-af-square"></div>
+                <div class="cam-label">clicksby.pp</div>
+              </div>
+              <div class="cam-flash-pop"></div>
+              <div class="cam-hint">TAP SHUTTER</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Empty State Demo Helper Banner (hidden automatically when records exist) -->
+      <div class="demo-banner" id="demoBanner" style="display:none">
+        <div>
+          <strong>Welcome to clicksby.pp!</strong>
+          <p>Start by adding your first shoot, or load sample shoots to explore dates, payments &amp; travel tracking.</p>
+        </div>
+        <button class="btn small gold-outline" type="button" onclick="loadSampleData()">Load Sample Shoots</button>
+      </div>
+
+      <!-- Money & Profit Snapshot -->
+      <section class="finance-strip">
+        <div class="kpi-grid">
+          <article class="kpi-card highlight-green tilt-surface">
+            <span class="kpi-label">AMOUNT RECEIVED</span>
+            <strong class="kpi-value" id="kpiReceived">₹0</strong>
+            <small class="kpi-sub" id="kpiReceivedSub">0% of total deal</small>
+          </article>
+          <article class="kpi-card highlight-amber tilt-surface">
+            <span class="kpi-label">BALANCE DUE</span>
+            <strong class="kpi-value" id="kpiPending">₹0</strong>
+            <small class="kpi-sub" id="kpiPendingSub">0 shoots due</small>
+          </article>
+          <article class="kpi-card highlight-red tilt-surface">
+            <span class="kpi-label">TOTAL EXPENSES</span>
+            <strong class="kpi-value" id="kpiExpenses">₹0</strong>
+            <small class="kpi-sub" id="kpiExpensesSub">Travel, Team &amp; Misc</small>
+          </article>
+          <article class="kpi-card highlight-gold tilt-surface">
+            <span class="kpi-label">NET PROFIT</span>
+            <strong class="kpi-value" id="kpiProfit">₹0</strong>
+            <small class="kpi-sub" id="kpiProfitSub">Received − Expenses</small>
+          </article>
+        </div>
+
+        <!-- Collection Progress Bar -->
+        <div class="card collection-meter">
+          <div class="meter-head">
+            <span>Total Package Value: <b id="kpiTotalDeal">₹0</b></span>
+            <span id="collectionPctLabel">0% collected</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" id="collectionBar" style="width:0%"></div>
+          </div>
+          <div class="meter-foot">
+            <span>Upcoming Shoots: <b id="kpiUpcomingCount">0</b></span>
+            <span>This Month Shoot Days: <b id="kpiMonthDays">0</b></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Film-Strip Upcoming Shoots -->
+      <div class="section-head">
+        <div>
+          <h3>Upcoming Shoots &amp; Travel</h3>
+          <p>Dates, travel route &amp; balance due</p>
+        </div>
+        <button class="chip-btn" type="button" onclick="openTab('records')">All Shoots →</button>
+      </div>
+      <div class="film-strip-wrap">
+        <div class="film-reel-bar" aria-hidden="true">
+          <div class="film-reel-track">
+            <span>◀ 24A · CLICKSBY.PP 35MM · f/1.4 · 25A · RAW · 26A · SHUTTER · 27A · CLICKSBY.PP 35MM · f/1.4 · 28A ▶</span>
+            <span>◀ 24A · CLICKSBY.PP 35MM · f/1.4 · 25A · RAW · 26A · SHUTTER · 27A · CLICKSBY.PP 35MM · f/1.4 · 28A ▶</span>
+          </div>
+        </div>
+        <div id="homeUpcomingList"></div>
+      </div>
+
+      <!-- Recent Expenses -->
+      <div class="section-head">
+        <div>
+          <h3>Recent Expenses</h3>
+          <p>Travel, team, stay &amp; other spending</p>
+        </div>
+        <button class="chip-btn" type="button" onclick="openTab('travel')">Manage →</button>
+      </div>
+      <div id="homeRecentExpenses"></div>
+    </main>
+
+    <!-- ==================== TAB 2: CALENDAR / SCHEDULE ==================== -->
+    <main class="view" id="view-calendar" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h3>Shoot &amp; Travel Calendar</h3>
+          <p>Scheduled dates — tap any date to view or add</p>
+        </div>
+      </div>
+
+      <div class="card calendar-card">
+        <div class="cal-header">
+          <button class="cal-nav-btn" type="button" onclick="changeMonth(-1)" aria-label="Previous month">‹</button>
+          <div class="cal-month-title">
+            <strong id="calMonthLabel">Month Year</strong>
+            <button class="text-link" type="button" onclick="jumpToToday()">Today</button>
+          </div>
+          <button class="cal-nav-btn" type="button" onclick="changeMonth(1)" aria-label="Next month">›</button>
+        </div>
+        <div class="cal-grid" id="calendarGrid"></div>
+        <div class="cal-legend">
+          <span><i class="dot shoot"></i> Shoot Date</span>
+          <span><i class="dot travel"></i> Expense / Travel</span>
+          <span><i class="dot today"></i> Today</span>
+        </div>
+      </div>
+
+      <div id="selectedDayPanel"></div>
+    </main>
+
+    <!-- ==================== TAB 3: ADD / EDIT BOOKING ==================== -->
+    <main class="view" id="view-add" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h3 id="bookingFormHeading">New Shoot Booking</h3>
+          <p>Shoot date, package amount, payment received &amp; travel plan</p>
+        </div>
+        <button class="chip-btn" type="button" onclick="resetBookingForm()">Reset</button>
+      </div>
+
+      <div class="conflict-banner" id="conflictBanner" style="display:none"></div>
+
+      <form class="card form-card" id="bookingForm">
+        <input type="hidden" id="editBookingId">
+
+        <div class="form-group-title">1. Client &amp; Shoot Dates</div>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="bClient">CLIENT / EVENT NAME *</label>
+            <input id="bClient" required placeholder="e.g. Aarav &amp; Diya Wedding">
+          </div>
+          <div class="field">
+            <label for="bType">SHOOT CATEGORY</label>
+            <select id="bType">
+              <option>Wedding</option>
+              <option>Pre-Wedding</option>
+              <option>Engagement</option>
+              <option>Haldi / Sangeet</option>
+              <option>Maternity / Baby</option>
+              <option>Portrait / Fashion</option>
+              <option>Commercial / Brand</option>
+              <option>Event / Corporate</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bWorkRole">BOOKING SOURCE / MY ROLE</label>
+            <select id="bWorkRole">
+              <option value="Direct Client">Direct Client (clicksby.pp)</option>
+              <option value="Freelance Lead">Freelance Shoot (For Another Photographer / Team)</option>
+              <option value="2nd Shooter / Candid">2nd Shooter / Candid Freelancer</option>
+              <option value="Agency / Event Planner">Agency / Event Planner</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bStartDate">START DATE *</label>
+            <input id="bStartDate" type="date" required>
+          </div>
+          <div class="field">
+            <label for="bEndDate">END DATE *</label>
+            <input id="bEndDate" type="date" required>
+          </div>
+          <div class="field full">
+            <div class="hint-pill" id="bDateHint">Select shoot dates to configure day-wise schedule</div>
+          </div>
+          <div class="field full">
+            <label>DAY-WISE SHOOT SCHEDULE &amp; RATE</label>
+            <div id="shootDaysContainer" class="shoot-days-list"></div>
+          </div>
+        </div>
+
+        <div class="form-group-title">2. Pricing &amp; Payment</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="bPackagePrice">TOTAL PACKAGE AMOUNT (₹) *</label>
+            <input id="bPackagePrice" type="number" min="0" inputmode="decimal" required placeholder="0">
+          </div>
+          <div class="field">
+            <label for="bAdvancePaid">ADVANCE / PAID NOW (₹)</label>
+            <input id="bAdvancePaid" type="number" min="0" inputmode="decimal" placeholder="0">
+          </div>
+          <div class="field">
+            <label for="bPayMode">PAYMENT MODE</label>
+            <select id="bPayMode">
+              <option>UPI</option>
+              <option>Cash</option>
+              <option>Bank Transfer</option>
+              <option>Card</option>
+              <option>Pending</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bStatus">BOOKING STATUS</label>
+            <select id="bStatus">
+              <option>Confirmed</option>
+              <option>Pending</option>
+              <option>Completed</option>
+            </select>
+          </div>
+          <div class="field full">
+            <div class="balance-preview" id="bBalancePreview">
+              <span>Balance Remaining:</span>
+              <strong id="bBalanceValue">₹0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group-title">3. Travel Plan</div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="bTravelFrom">TRAVEL FROM *</label>
+            <input id="bTravelFrom" placeholder="e.g. Anand / Home">
+          </div>
+          <div class="field">
+            <label for="bLocation">DESTINATION / VENUE *</label>
+            <input id="bLocation" placeholder="e.g. Taj Lake Palace, Udaipur">
+          </div>
+          <div class="field">
+            <label for="bTravelMode">TRAVEL MODE</label>
+            <select id="bTravelMode">
+              <option>Car / Self Drive</option>
+              <option>Train</option>
+              <option>Flight</option>
+              <option>Cab / Taxi</option>
+              <option>Bus</option>
+              <option>Bike / Local</option>
+              <option>Client Pickup</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="bDepartureTime">DEPARTURE / CALL TIME</label>
+            <input id="bDepartureTime" placeholder="e.g. 6:30 AM · Report 9:00 AM">
+          </div>
+          <div class="field">
+            <label for="bTravelCost">EST. TRAVEL COST (₹)</label>
+            <input id="bTravelCost" type="number" min="0" inputmode="decimal" placeholder="0">
+          </div>
+          <div class="field">
+            <label for="bTravelPaidBy">TRAVEL PAID BY</label>
+            <select id="bTravelPaidBy">
+              <option value="Client Extra">Client Bears Extra</option>
+              <option value="Included">Included in Package</option>
+              <option value="Me">My Expense (clicksby.pp)</option>
+              <option value="Shared">Shared 50/50</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="bStayInfo">STAY / HOTEL / TRAVEL NOTES</label>
+            <input id="bStayInfo" placeholder="e.g. Hotel Royal Inn, Room booked by client">
+          </div>
+        </div>
+
+        <div class="form-group-title">4. Shoot Notes</div>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="bNotes">DELIVERABLES / EXTRA NOTES</label>
+            <textarea id="bNotes" rows="3" placeholder="e.g. 40 edited photos + reels + album, sunset shoot timing…"></textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn primary" type="submit" id="bSubmitBtn">Save Shoot Booking</button>
+          <button class="btn ghost" type="button" onclick="resetBookingForm()">Clear Form</button>
+        </div>
+      </form>
+    </main>
+
+    <!-- ==================== TAB 4: TRAVEL & ALL EXPENSES ==================== -->
+    <main class="view" id="view-travel" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h3>Travel &amp; All Expenses</h3>
+          <p>Track every expense — travel, rentals, assistant, hotel, editing</p>
+        </div>
+      </div>
+
+      <!-- Category Breakdown Summary -->
+      <div class="card expense-summary-card">
+        <div class="exp-sum-top">
+          <div>
+            <span class="kpi-label">TOTAL RECORDED EXPENSES</span>
+            <strong class="exp-total-num" id="expPageTotal">₹0</strong>
+          </div>
+          <div class="exp-split-badges">
+            <span class="pill-mini red" id="expMyShare">My Spend: ₹0</span>
+            <span class="pill-mini amber" id="expClientReimburse">Client Due: ₹0</span>
+          </div>
+        </div>
+        <div class="cat-bars" id="expenseCategoryBars"></div>
+      </div>
+
+      <!-- Add Expense Form -->
+      <form class="card form-card" id="expenseForm">
+        <input type="hidden" id="editExpenseId">
+        <div class="form-group-title" id="expenseFormTitle">Add New Expense / Travel Entry</div>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="eTitle">EXPENSE TITLE / PURPOSE *</label>
+            <input id="eTitle" required placeholder="e.g. Fuel Anand to Udaipur / 85mm Lens Rent">
+          </div>
+          <div class="field">
+            <label for="eDate">DATE *</label>
+            <input id="eDate" type="date" required>
+          </div>
+          <div class="field">
+            <label for="eAmount">AMOUNT (₹) *</label>
+            <input id="eAmount" type="number" min="0" inputmode="decimal" required placeholder="0">
+          </div>
+          <div class="field">
+            <label for="eCategory">EXPENSE CATEGORY</label>
+            <select id="eCategory">
+              <option>Fuel / Petrol</option>
+              <option>Train / Bus</option>
+              <option>Flight</option>
+              <option>Cab / Auto</option>
+              <option>Toll &amp; Parking</option>
+              <option>Hotel / Stay</option>
+              <option>Food &amp; Refreshments</option>
+              <option>Camera / Lens Rent</option>
+              <option>Assistant / 2nd Shooter</option>
+              <option>Drone / Gimbal</option>
+              <option>Editing / Album Print</option>
+              <option>Props / Location Rent</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="eBookingId">LINK TO SHOOT (OPTIONAL)</label>
+            <select id="eBookingId">
+              <option value="">General Freelance Expense</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="eFrom">TRAVEL FROM</label>
+            <input id="eFrom" placeholder="e.g. Anand">
+          </div>
+          <div class="field">
+            <label for="eTo">TRAVEL TO</label>
+            <input id="eTo" placeholder="e.g. Udaipur">
+          </div>
+          <div class="field">
+            <label for="ePaidBy">PAID BY / REIMBURSEMENT</label>
+            <select id="ePaidBy">
+              <option value="Me">My Expense (clicksby.pp)</option>
+              <option value="Client Reimburse">Paid by Me · Client Will Reimburse</option>
+              <option value="Client">Paid Directly by Client</option>
+              <option value="Shared">Shared</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="eMode">TRAVEL / PAYMENT MODE</label>
+            <select id="eMode">
+              <option>UPI</option>
+              <option>Cash</option>
+              <option>Card</option>
+              <option>Bank Transfer</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label for="eNote">RECEIPT / DETAILS (OPTIONAL)</label>
+            <input id="eNote" placeholder="Bill no, km reading, cab/train details…">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn primary" type="submit" id="eSubmitBtn">Save Expense</button>
+          <button class="btn ghost" type="button" onclick="resetExpenseForm()">Clear</button>
+        </div>
+      </form>
+
+      <!-- Expense Filter & Log -->
+      <div class="section-head">
+        <div>
+          <h3>Expense Log</h3>
+          <p id="expenseLogCount">0 entries</p>
+        </div>
+        <select id="expenseCategoryFilter" class="compact-select" onchange="renderExpenses()" aria-label="Filter expenses by category">
+          <option value="all">All Categories</option>
+          <option value="travel">All Travel</option>
+          <option value="gear">Rentals &amp; Team</option>
+          <option value="reimburse">Client Reimburse Due</option>
+        </select>
+      </div>
+      <div id="expenseList"></div>
+    </main>
+
+    <!-- ==================== TAB 5: ALL RECORDS & LEDGER ==================== -->
+    <main class="view" id="view-records" role="tabpanel">
+      <div class="section-head">
+        <div>
+          <h3>All Shoots &amp; Payment Ledger</h3>
+          <p>Search bookings, record payments, send invoices &amp; check profit</p>
+        </div>
+      </div>
+
+      <div class="ledger-tools card">
+        <input id="recordsSearch" type="search" placeholder="Search client, city, travel route, shoot type…" oninput="renderRecords()" aria-label="Search bookings">
+        <div class="filter-pills" id="recordsFilterPills">
+          <button type="button" class="filter-pill active" data-filter="all" onclick="setRecordFilter('all')">All</button>
+          <button type="button" class="filter-pill" data-filter="due" onclick="setRecordFilter('due')">Balance Due</button>
+          <button type="button" class="filter-pill" data-filter="upcoming" onclick="setRecordFilter('upcoming')">Upcoming</button>
+          <button type="button" class="filter-pill" data-filter="paid" onclick="setRecordFilter('paid')">Fully Paid</button>
+          <button type="button" class="filter-pill" data-filter="completed" onclick="setRecordFilter('completed')">Completed</button>
+        </div>
+        <div class="muted" id="recordsCountLabel">0 bookings</div>
+      </div>
+
+      <div id="recordsList"></div>
+    </main>
+
+    <footer class="app-footer">
+      clicksby.pp · Freelance Photography Manager · Android &amp; iOS Ready
+    </footer>
+  </div>
+
+  <!-- Fixed Bottom App Navigation (Android & iOS Native Feel) -->
+  <nav class="bottom-nav" role="tablist" aria-label="clicksby.pp navigation">
+    <button class="nav-btn active" data-tab="home" onclick="openTab('home')" role="tab" aria-selected="true">
+      <span class="nav-ico">⌂</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-btn" data-tab="calendar" onclick="openTab('calendar')" role="tab" aria-selected="false">
+      <span class="nav-ico">◫</span>
+      <span>Dates</span>
+    </button>
+    <button class="nav-btn fab-btn" data-tab="add" onclick="startNewBooking()" role="tab" aria-selected="false" aria-label="Add new shoot booking">
+      <span class="fab-shutter">＋</span>
+      <span>Shoot</span>
+    </button>
+    <button class="nav-btn" data-tab="travel" onclick="openTab('travel')" role="tab" aria-selected="false">
+      <span class="nav-ico">✈</span>
+      <span>Travel &amp; ₹</span>
+    </button>
+    <button class="nav-btn" data-tab="records" onclick="openTab('records')" role="tab" aria-selected="false">
+      <span class="nav-ico">☰</span>
+      <span>Ledger</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: RECORD PAYMENT (+₹) ==================== -->
+  <div class="modal-backdrop" id="paymentModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <h3>Record Payment</h3>
+          <small id="payModalClient">Client Name</small>
+        </div>
+        <button class="icon-btn" type="button" onclick="closeModal('paymentModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="pay-summary-box" id="payModalSummary"></div>
+      <form id="addPaymentForm">
+        <input type="hidden" id="payBookingId">
+        <div class="form-grid">
+          <div class="field">
+            <label for="payAmount">AMOUNT RECEIVED (₹) *</label>
+            <input id="payAmount" type="number" min="1" inputmode="decimal" required placeholder="0">
+          </div>
+          <div class="field">
+            <label for="payDate">PAYMENT DATE *</label>
+            <input id="payDate" type="date" required>
+          </div>
+          <div class="field">
+            <label for="payMethod">MODE</label>
+            <select id="payMethod">
+              <option>UPI</option>
+              <option>Cash</option>
+              <option>Bank Transfer</option>
+              <option>Card</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="payNote">NOTE</label>
+            <input id="payNote" placeholder="e.g. 2nd installment">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn primary" type="submit">Add Payment ✓</button>
+          <button class="btn ghost" type="button" onclick="fillRemainingBalance()">Full Balance</button>
+        </div>
+      </form>
+      <div class="pay-history-wrap">
+        <div class="form-group-title" style="margin-top:14px">Payment History</div>
+        <div id="payHistoryList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INVOICE / WHATSAPP QUOTE ==================== -->
+  <div class="modal-backdrop" id="invoiceModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <h3>clicksby.pp · Invoice</h3>
+          <small id="invoiceModalDate"></small>
+        </div>
+        <button class="icon-btn" type="button" onclick="closeModal('invoiceModal')" aria-label="Close">✕</button>
+      </div>
+      <div id="invoiceBody"></div>
+      <div class="form-actions">
+        <button class="btn primary" type="button" onclick="copyWhatsAppSummary()">Copy WhatsApp Text</button>
+        <button class="btn ghost" type="button" onclick="printInvoice()">Print / PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SETTINGS, INSTALL (ANDROID & iOS), BACKUP ==================== -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <h3>clicksby.pp · App &amp; Backup</h3>
+          <small>Install on Android &amp; iOS, Pricing &amp; Data Backup</small>
+        </div>
+        <button class="icon-btn" type="button" onclick="closeModal('settingsModal')" aria-label="Close">✕</button>
+      </div>
+
+      <div class="settings-block">
+        <h4>Install App on Phone (Android &amp; iOS)</h4>
+        <button class="btn primary full-w" id="pwaInstallBtn" type="button" style="display:none;margin-bottom:10px" onclick="triggerPwaInstall()">📲 Install clicksby.pp App</button>
+        <div class="install-guide">
+          <div><b>Android (Chrome):</b> Menu (⋮) → <b>Install app</b> / <b>Add to Home screen</b></div>
+          <div><b>iPhone / iOS (Safari):</b> Share (↑) → <b>Add to Home Screen</b></div>
+        </div>
+      </div>
+
+      <div class="settings-block">
+        <h4>Freelance Defaults (Home City &amp; Rates)</h4>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="defaultHomeCity">DEFAULT TRAVEL FROM (HOME CITY)</label>
+            <input id="defaultHomeCity" placeholder="e.g. Anand / Ahmedabad">
+          </div>
+          <div class="field">
+            <label for="rateHalfDay">HALF DAY RATE (₹)</label>
+            <input id="rateHalfDay" type="number" min="0" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="rateFullDay">FULL DAY RATE (₹)</label>
+            <input id="rateFullDay" type="number" min="0" inputmode="decimal">
+          </div>
+        </div>
+        <button class="btn ghost small" style="margin-top:10px" type="button" onclick="saveRates()">Save Freelance Defaults</button>
+      </div>
+
+      <div class="settings-block">
+        <h4>Cloud Storage &amp; Multi-Device Sync</h4>
+        <p class="muted" id="cloudStatusText">Sign in with the same account on Android &amp; iOS to sync all shoots, payments, travel &amp; expenses automatically.</p>
+        <div class="form-grid" id="cloudAuthFields" style="margin-top:8px">
+          <div class="field">
+            <label for="cloudEmail">CLOUD EMAIL</label>
+            <input id="cloudEmail" type="email" autocomplete="email" placeholder="you@example.com">
+          </div>
+          <div class="field">
+            <label for="cloudPassword">PASSWORD</label>
+            <input id="cloudPassword" type="password" autocomplete="current-password" placeholder="••••••••">
+          </div>
+        </div>
+        <div class="form-actions" style="margin-top:10px">
+          <button class="btn primary small" type="button" id="cloudSignInBtn">Sign In</button>
+          <button class="btn ghost small" type="button" id="cloudSignUpBtn">Create Account</button>
+          <button class="btn ghost small" type="button" id="cloudSyncNowBtn" style="display:none">Sync Now ↻</button>
+          <button class="btn danger-outline small" type="button" id="cloudSignOutBtn" style="display:none">Sign Out</button>
+        </div>
+      </div>
+
+      <div class="settings-block">
+        <h4>Data Backup &amp; Restore</h4>
+        <p class="muted">All data is stored safely offline on your phone. Export JSON anytime to transfer between devices.</p>
+        <div class="form-actions">
+          <button class="btn ghost" type="button" onclick="exportBackup()">Export JSON Backup</button>
+          <label class="btn ghost" for="importBackupInput">Restore JSON</label>
+          <input id="importBackupInput" type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+        </div>
+        <div class="form-actions" style="margin-top:10px">
+          <button class="btn small gold-outline" type="button" onclick="loadSampleData();closeModal('settingsModal')">Load Demo Data</button>
+          <button class="btn small danger-outline" type="button" onclick="clearAllData()">Clear All Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: UPCOMING SHOOT REMINDER ==================== -->
+  <div class="modal-backdrop" id="reminderModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal-sheet reminder-sheet">
+      <div class="reminder-badge" id="reminderBadge">UPCOMING SHOOT</div>
+      <h3 id="reminderTitle">Next Shoot</h3>
+      <p id="reminderBody"></p>
+      <div class="form-actions" style="justify-content:center">
+        <button class="btn primary" type="button" onclick="goToReminderShoot()">Open Details</button>
+        <button class="btn ghost" type="button" onclick="closeModal('reminderModal')">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
