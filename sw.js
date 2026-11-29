@@ -1,4 +1,4 @@
-const CACHE_NAME = 'clicksby-pp-freelance-v7';
+const CACHE_NAME = 'clicksby-pp-freelance-v8';
 const ASSETS = [
   './',
   './index.html',

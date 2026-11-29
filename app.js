@@ -762,7 +762,8 @@ $('bookingForm').addEventListener('submit', (e) => {
     travelCost: Number($('bTravelCost').value || 0),
     travelPaidBy: $('bTravelPaidBy').value,
     stayInfo: $('bStayInfo').value.trim(),
-    notes: $('bNotes').value.trim()
+    notes: $('bNotes').value.trim(),
+    updatedAt: Date.now()
   };
 
   if (existing) {
@@ -880,6 +881,7 @@ $('addPaymentForm').addEventListener('submit', (e) => {
     note: $('payNote').value.trim()
   });
   b.advancePaid = getBookingPaid(b);
+  b.updatedAt = Date.now();
   saveState();
   renderPaymentModalBody(b);
   $('payAmount').value = '';
@@ -892,6 +894,7 @@ function deletePaymentEntry(bookingId, paymentId) {
   if (!b || !Array.isArray(b.payments)) return;
   b.payments = b.payments.filter((p) => String(p.id) !== String(paymentId));
   b.advancePaid = getBookingPaid(b);
+  b.updatedAt = Date.now();
   saveState();
   renderPaymentModalBody(b);
   showToast('Payment entry removed');
@@ -935,7 +938,8 @@ $('expenseForm').addEventListener('submit', (e) => {
     to: $('eTo').value.trim(),
     paidBy: $('ePaidBy').value,
     mode: $('eMode').value,
-    note: $('eNote').value.trim()
+    note: $('eNote').value.trim(),
+    updatedAt: Date.now()
   };
 
   if (editId) {
@@ -1196,7 +1200,9 @@ function importBackup(event) {
 }
 
 function clearAllData() {
-  if (!window.confirm('Delete ALL bookings and expenses from this device?')) return;
+  if (!window.confirm('Delete ALL bookings and expenses from this device and synced cloud?')) return;
+  state.deletedBookings = [...new Set([...(state.deletedBookings || []), ...state.bookings.map((b) => String(b.id))])];
+  state.deletedExpenses = [...new Set([...(state.deletedExpenses || []), ...state.expenses.map((e) => String(e.id))])];
   state.bookings = [];
   state.expenses = [];
   saveState();
@@ -1469,9 +1475,17 @@ if ('serviceWorker' in navigator) {
   function mergeById(remoteArr, localArr, deletedArr) {
     const removed = new Set((deletedArr || []).map(String));
     const map = new Map();
-    [...(remoteArr || []), ...(localArr || [])].forEach((item) => {
+    (localArr || []).forEach((item) => {
       if (item && item.id != null && !removed.has(String(item.id))) {
         map.set(String(item.id), item);
+      }
+    });
+    (remoteArr || []).forEach((item) => {
+      if (!item || item.id == null || removed.has(String(item.id))) return;
+      const key = String(item.id);
+      const existing = map.get(key);
+      if (!existing || Number(item.updatedAt || 0) >= Number(existing.updatedAt || 0)) {
+        map.set(key, item);
       }
     });
     return [...map.values()];
@@ -1651,6 +1665,19 @@ if ('serviceWorker' in navigator) {
       }
     }
   });
+
+  setInterval(async () => {
+    if (document.visibilityState !== 'visible' || !user || syncing || refreshRunning) return;
+    refreshRunning = true;
+    try {
+      await pullCloud();
+      setStatus(`✓ Synced as ${user.email}`, true);
+    } catch {
+      // Periodic check silent on transient network error
+    } finally {
+      refreshRunning = false;
+    }
+  }, 15000);
 
   try {
     const { data } = await client.auth.getSession();
