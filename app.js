@@ -1401,6 +1401,18 @@ if ('serviceWorker' in navigator) {
     });
   }
 
+  // Touchscreen Tap-to-Focus Camera AF Reticle
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button, a, input, select, textarea, label, #heroCamBtn')) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const reticle = document.createElement('div');
+    reticle.className = 'tap-af-reticle';
+    reticle.style.left = `${e.clientX}px`;
+    reticle.style.top = `${e.clientY}px`;
+    document.body.appendChild(reticle);
+    setTimeout(() => reticle.remove(), 900);
+  }, { passive: true });
+
   // Date & price listeners
   $('bStartDate').addEventListener('change', () => {
     if (!$('bEndDate').value || $('bEndDate').value < $('bStartDate').value) {

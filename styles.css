@@ -56,7 +56,7 @@ button:active {
   transform: scale(0.96);
 }
 
-/* ==================== SPLASH SCREEN (IRIS & SHUTTER ANIMATION) ==================== */
+/* ==================== SPLASH SCREEN (IRIS & RADIAL APERTURE WIPE) ==================== */
 .splash-screen {
   position: fixed;
   inset: 0;
@@ -64,14 +64,15 @@ button:active {
   display: grid;
   place-items: center;
   background: radial-gradient(circle at center, #1b1710 0%, #07080b 70%);
-  transition: opacity 0.55s ease, visibility 0.55s ease, transform 0.55s ease;
+  clip-path: circle(150% at 50% 45%);
+  transition: clip-path 0.72s cubic-bezier(0.75, 0, 0.25, 1), opacity 0.45s 0.28s ease, visibility 0.72s ease;
 }
 
 .splash-screen.hide {
+  clip-path: circle(0% at 50% 45%);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transform: scale(1.04);
 }
 
 .splash-viewfinder {
@@ -527,6 +528,78 @@ button:active {
   box-shadow: 0 20px 44px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 240, 205, 0.12);
 }
 
+/* Rule-of-Thirds Viewfinder Overlay */
+.vf-thirds-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image:
+    linear-gradient(to right, transparent 33.2%, rgba(246, 224, 170, 0.45) 33.3%, transparent 33.6%, transparent 66.5%, rgba(246, 224, 170, 0.45) 66.6%, transparent 67%),
+    linear-gradient(to bottom, transparent 33.2%, rgba(246, 224, 170, 0.45) 33.3%, transparent 33.6%, transparent 66.5%, rgba(246, 224, 170, 0.45) 66.6%, transparent 67%);
+}
+
+/* Analog Film Light-Leak Sweep */
+.hero-light-leak {
+  position: absolute;
+  top: -40%;
+  left: -60%;
+  width: 65%;
+  height: 180%;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 20%, rgba(246, 224, 170, 0.09) 48%, rgba(236, 139, 134, 0.06) 56%, transparent 78%);
+  transform: rotate(12deg);
+  animation: lightLeakSweep 7.5s ease-in-out infinite;
+}
+
+@keyframes lightLeakSweep {
+  0%, 15% { transform: translateX(-30%) rotate(12deg); opacity: 0; }
+  45% { opacity: 1; }
+  75%, 100% { transform: translateX(280%) rotate(12deg); opacity: 0; }
+}
+
+/* Touchscreen Tap-to-Focus AF Reticle */
+.tap-af-reticle {
+  position: fixed;
+  width: 54px;
+  height: 54px;
+  margin-left: -27px;
+  margin-top: -27px;
+  pointer-events: none;
+  z-index: 950;
+  border: 1.5px solid var(--amber);
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  animation: tapAfLock 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tap-af-reticle::before {
+  content: "AF";
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--green);
+  position: absolute;
+  bottom: -14px;
+}
+
+.tap-af-reticle::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--green);
+}
+
+@keyframes tapAfLock {
+  0% { opacity: 0; transform: scale(1.55); border-color: var(--amber); }
+  28% { opacity: 1; transform: scale(0.92); border-color: var(--green); box-shadow: 0 0 18px rgba(125, 211, 162, 0.45); }
+  68% { opacity: 1; transform: scale(1); border-color: var(--green); }
+  100% { opacity: 0; transform: scale(0.88); border-color: var(--green); }
+}
+
 .live-vf-hud {
   display: flex;
   align-items: center;
@@ -658,8 +731,24 @@ button:active {
 }
 
 .cam-stage.snapping .cam-rig {
-  animation: none;
-  transform: scale(0.94) rotateX(6deg);
+  animation: mirrorSlap 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes mirrorSlap {
+  0% { transform: scale(1) rotateX(0); }
+  30% { transform: scale(0.92) rotateX(10deg) translateY(2px); }
+  65% { transform: scale(1.03) rotateX(-4deg) translateY(-2px); }
+  100% { transform: scale(1) rotateX(0); }
+}
+
+.lens-coating-sheen {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(114, 198, 232, 0.25), rgba(207, 169, 99, 0.1), rgba(236, 139, 134, 0.2), rgba(125, 211, 162, 0.18), rgba(114, 198, 232, 0.25));
+  mix-blend-mode: screen;
+  animation: spinCW 6s linear infinite;
+  pointer-events: none;
 }
 
 .cam-top-plate {
@@ -1088,10 +1177,25 @@ button:active {
 }
 
 .meter-fill {
+  position: relative;
+  overflow: hidden;
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--gold), var(--green));
   transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.meter-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  animation: barShimmer 2.8s ease-in-out infinite;
+}
+
+@keyframes barShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(180%); }
 }
 
 /* ==================== SECTION HEADS & FILM STRIP ==================== */
@@ -1154,8 +1258,12 @@ button:active {
 .shoot-card {
   position: relative;
   border-left: 3px solid var(--gold);
-  animation: riseIn 0.32s ease both;
+  animation: riseIn 0.38s ease both;
 }
+
+.shoot-card:nth-child(2) { animation-delay: 0.06s; }
+.shoot-card:nth-child(3) { animation-delay: 0.12s; }
+.shoot-card:nth-child(4) { animation-delay: 0.18s; }
 
 .shoot-card.soon {
   border-left-color: var(--green);
